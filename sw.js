@@ -1,5 +1,5 @@
-/* Vice Replay service worker c9d0e064f4 (studio/siteapp.py) */
-var V="c9d0e064f4",SHELL="vr-shell-"+V,PAGES="vr-pages-v1",FILES="vr-files-v1",MAXP=40,MAXF=150;
+/* Vice Replay service worker f4365bec41 (studio/siteapp.py) */
+var V="f4365bec41",SHELL="vr-shell-"+V,PAGES="vr-pages-v1",FILES="vr-files-v1",MAXP=40,MAXF=150;
 var PRE=["/offline/","/icons/icon-192.png","/favicon.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(SHELL).then(function(c){return c.addAll(PRE)}))});
 self.addEventListener("message",function(e){if(e.data==="vr-update")self.skipWaiting()});
