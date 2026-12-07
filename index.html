@@ -86,7 +86,63 @@ ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
   </ul></section>
   <p class="fine">Business &amp; sponsors: <a href="mailto:contact@vicereplay.com" style="color:#00e5d2">contact@vicereplay.com</a> · <a href="/contact/" style="color:#00e5d2">Work with us</a> · <a href="/about/" style="color:#00e5d2">About us</a> · <a href="/guides/gta-6-map-leonida-places/" style="color:#00e5d2">GTA 6 map</a> · <a href="/privacy/" style="color:#00e5d2">Privacy</a> · <a href="/terms/" style="color:#00e5d2">Terms</a></p>
   <p class="fine">Vice Replay is a fan channel and is not affiliated with Rockstar Games or Take-Two Interactive. As an Amazon Associate I earn from qualifying purchases.</p>
-</main><!--vs-js--><script>(function(){var b=document.querySelector("[data-vs]");if(!b)return;var L=b.getAttribute("data-vs"),K=(b.getAttribute("data-kinds")||"guide,spot,place,vehicle").split(","),
+</main><!--vs-js--><script>if(!window.VRF){/* Vice Replay search matching (map v2, built only with VR_MAP_V2=1; docs/DEC7-RELEASE.md). One pure matcher shared
+   by the map's search box, the guide-list filter and the universal search, so they can't disagree.
+   - accent- and case-insensitive: NFD, combining marks dropped ("peluqueria" finds "Peluquería", "Cocherá" = "cochera")
+   - partial words: a query word matches anywhere in the text ("tatt" finds "Tattoo")
+   - one typo for query words of 5+ letters: insert, delete, substitute or swap two neighbours ("peluqeria", "tatoo")
+   - every query word must match; a few filler words (gta, 6, the, de, la...) are ignored
+   Python mirror: studio/mapv2.py (fold, e1, word_match, match); tests/test_map_v2_unit.py runs BOTH on the same cases.
+   No dependencies, nothing stored or sent. */
+(function (root) {
+  var MIN_TYPO = 5;
+  var STOP = {gta: 1, "6": 1, vi: 1, the: 1, a: 1, an: 1, of: 1, "in": 1, to: 1, is: 1, and: 1, where: 1, how: 1,
+              de: 1, del: 1, la: 1, el: 1, los: 1, las: 1, en: 1, y: 1, donde: 1, como: 1, un: 1, una: 1};
+  function fold(s) {
+    return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  // true when a and b are at most one edit apart (insert, delete, substitute, or swap of two neighbours)
+  function e1(a, b) {
+    if (a === b) return true;
+    var la = a.length, lb = b.length;
+    if (la - lb > 1 || lb - la > 1) return false;
+    var i = 0;
+    while (i < la && i < lb && a.charAt(i) === b.charAt(i)) i++;
+    if (la === lb) {
+      if (a.slice(i + 1) === b.slice(i + 1)) return true;
+      return a.charAt(i) === b.charAt(i + 1) && a.charAt(i + 1) === b.charAt(i) && a.slice(i + 2) === b.slice(i + 2);
+    }
+    return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  function words(q) {
+    return fold(q).split(" ").filter(function (w) { return w && !STOP[w]; });
+  }
+  // one folded query word against folded text (and its words)
+  function wordMatch(hay, hayWords, w) {
+    if (hay.indexOf(w) >= 0) return true;
+    if (w.length < MIN_TYPO) return false;
+    for (var i = 0; i < hayWords.length; i++) {
+      var h = hayWords[i];
+      if (e1(h, w)) return true;
+      for (var n = w.length - 1; n <= w.length + 1; n++) {  // a word still being typed: typo against its start
+        if (n < h.length && e1(h.slice(0, n), w)) return true;
+      }
+    }
+    return false;
+  }
+  // hay must already be folded (fold() it once per item); query is what the visitor typed
+  function match(hay, query) {
+    var q = words(query);
+    if (!q.length) return true;
+    var hw = hay.split(" ");
+    for (var i = 0; i < q.length; i++) if (!wordMatch(hay, hw, q[i])) return false;
+    return true;
+  }
+  var api = {MIN_TYPO: MIN_TYPO, STOP: STOP, fold: fold, e1: e1, words: words, wordMatch: wordMatch, match: match};
+  if (typeof module === "object" && module.exports) module.exports = api; else root.VRF = api;
+})(this);
+}</script><script>(function(){var b=document.querySelector("[data-vs]");if(!b)return;var L=b.getAttribute("data-vs"),K=(b.getAttribute("data-kinds")||"guide,spot,place,vehicle").split(","),
 T=JSON.parse(b.getAttribute("data-t")),o=document.getElementById("vs-out"),kind="all",D=null,P=null,tm=0;
 var SYN={coche:"carro",coches:"carro",auto:"carro",autos:"carro",carros:"carro",vehiculo:"carro",vehiculos:"carro",car:"carro",cars:"carro",vehicle:"carro",vehicles:"carro",
 garaje:"cochera",garajes:"cochera",cocheras:"cochera",garage:"cochera",garages:"cochera",truco:"cheat",trucos:"cheat",cheats:"cheat",codes:"cheat",dinero:"money",plata:"money"};
@@ -95,11 +151,10 @@ function n(s){return(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""
 function W(s){return n(s).split(" ").filter(Boolean).map(function(w){return SYN[w]||w})}
 function IW(s){var o=[];n(s).split(" ").filter(Boolean).forEach(function(w){o.push(w);if(SYN[w])o.push(SYN[w])});return o}
 var KW={guide:"guide guides guia guias",spot:"map mapa spot spots lugar lugares",place:"map mapa place places zona zonas",vehicle:"vehicle vehiculo"};
-function e1(a,c){if(Math.abs(a.length-c.length)>1)return false;var i=0,j=0,d=0;while(i<a.length&&j<c.length){if(a[i]===c[j]){i++;j++;continue}if(++d>1)return false;
-if(a.length===c.length&&a[i]===c[j+1]&&a[i+1]===c[j]){i+=2;j+=2;continue}if(a.length>c.length)i++;else if(c.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(c.length-j)<=1}
+function e1(a,c){return VRF.e1(a,c)}
 function load(){if(D)return Promise.resolve(D);if(!P)P=fetch("/js/search-"+L+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j.items.filter(function(x){return K.indexOf(x[0])>-1}).map(function(x){return{k:x[0],c:x[1],t:x[2],u:x[3],tw:IW(x[2]),w:IW(x[1]+" "+x[4]+" "+(KW[x[0]]||""))}});return D});return P}
-function sc(it,q){var s=0;for(var i=0;i<q.length;i++){var t=q[i],m=0,a,w;for(a=0;a<it.tw.length;a++){w=it.tw[a];if(w===t)m=Math.max(m,5);else if(w.indexOf(t)===0)m=Math.max(m,4);else if(t.length>3&&e1(w,t))m=Math.max(m,3)}
-if(m<3)for(a=0;a<it.w.length;a++){w=it.w[a];if(w===t||w.indexOf(t)===0)m=Math.max(m,2);else if(t.length>3&&e1(w,t))m=Math.max(m,1)}if(!m)return 0;s+=m}return s}
+function sc(it,q){var s=0;for(var i=0;i<q.length;i++){var t=q[i],m=0,a,w;for(a=0;a<it.tw.length;a++){w=it.tw[a];if(w===t)m=Math.max(m,5);else if(w.indexOf(t)===0)m=Math.max(m,4);else if(t.length>=VRF.MIN_TYPO&&e1(w,t))m=Math.max(m,3)}
+if(m<3)for(a=0;a<it.w.length;a++){w=it.w[a];if(w===t||w.indexOf(t)===0)m=Math.max(m,2);else if(t.length>=VRF.MIN_TYPO&&e1(w,t))m=Math.max(m,1)}if(!m)return 0;s+=m}return s}
 function ok(k){return kind==="all"||(kind==="map"?(k==="spot"||k==="place"):k===kind)}
 function run(){var q=W(b.value).filter(function(w){return !STOP[w]});if(!q.length){o.innerHTML="";o.hidden=true;return}
 load().then(function(d){var r=d.map(function(it){return{it:it,s:sc(it,q)}}).filter(function(x){return x.s>0&&ok(x.it.k)}).sort(function(x,y){return y.s-x.s}).slice(0,12);o.hidden=false;
