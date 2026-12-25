@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vicereplay.com/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://vicereplay.com/guides/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://vicereplay.com/es/guias/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://vicereplay.com/guides/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/guias/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://vicereplay.com/gear/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://vicereplay.com/links/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://vicereplay.com/links/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://vicereplay.com/contact/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://vicereplay.com/es/contacto/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://vicereplay.com/privacy/</loc><lastmod>2026-12-08</lastmod></url>
@@ -124,4 +124,16 @@
   <url><loc>https://vicereplay.com/es/mapa/talleres-de-tuneo/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://vicereplay.com/answers/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://vicereplay.com/es/respuestas/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://vicereplay.com/help/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/help/ps5-fixes/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/arreglos-ps5/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/help/ps5-settings/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/ajustes-ps5/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/help/ps5-controller/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/control-ps5/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/help/pc-gaming/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/pc-gaming/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/help/mods-safety/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://vicereplay.com/es/ayuda/mods-seguros/</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>
