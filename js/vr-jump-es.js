@@ -71,7 +71,7 @@ list.querySelector("a").className = "vrj-1";
 }
 function look() {
 var v = input.value, my = ++turn;
-clearTimeout(timer);
+timer = clearTimeout(timer);
 if (!ask(v).length) {
 tools();
 tell("");
@@ -106,6 +106,11 @@ var on = d.activeElement, all = links(), i = all.indexOf(on), mod = e.ctrlKey ||
 if (e.isComposing) return;
 if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); input.select(); input.focus(); return; }
 if (mod || e.altKey) return;
+if (e.key === "ArrowDown" && timer && on === input) {
+e.preventDefault();
+look().then(function () { var a = links()[0]; if (a && dlg.open) a.focus(); });
+return;
+}
 if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 i += e.key === "ArrowDown" ? 1 : -1;
 if (i < -1 || !all.length) return;
