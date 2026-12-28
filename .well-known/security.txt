@@ -1,0 +1,4 @@
+Contact: mailto:contact@vicereplay.com
+Expires: 2027-06-26T00:00:00Z
+Preferred-Languages: en, es
+Canonical: https://vicereplay.com/.well-known/security.txt
