@@ -14,7 +14,6 @@
     return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
-  // true when a and b are at most one edit apart (insert, delete, substitute, or swap of two neighbours)
   function e1(a, b) {
     if (a === b) return true;
     var la = a.length, lb = b.length;
@@ -30,7 +29,6 @@
   function words(q) {
     return fold(q).split(" ").filter(function (w) { return w && !STOP[w]; });
   }
-  // one folded query word against folded text (and its words)
   function wordMatch(hay, hayWords, w) {
     if (hay.indexOf(w) >= 0) return true;
     if (w.length < MIN_TYPO) return false;
@@ -43,7 +41,6 @@
     }
     return false;
   }
-  // hay must already be folded (fold() it once per item); query is what the visitor typed
   function match(hay, query) {
     var q = words(query);
     if (!q.length) return true;

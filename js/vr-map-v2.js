@@ -14,9 +14,6 @@
     match: function (h, q) { return h.indexOf(String(q || "").toLowerCase().trim()) >= 0; }};
   var D = JSON.parse(data.textContent), es = D.lang === "es", W = D.w, H = D.h, Z = 5;
   var phone = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
-  // Dec 7 live audit (desktop): the always-open Layers panel covered 36-46% of the 688 px page-column map on laptops and
-  // blocked 26-42 of the 52 pins at first view. A map narrower than 760 px starts with the panel closed behind the same
-  // "Layers & search" button as phones (CSS #vrmap.vrcompact); a wide map (full screen on a big screen) keeps it open.
   var compact = phone || el.clientWidth < 760;
   if (compact) el.classList.add("vrcompact");
   var T = es ? {found: "Encontrado", mark: "Marcar como encontrado", unmark: "Desmarcar", count: "Encontrados",
@@ -50,9 +47,6 @@
                 here: "pins here: choose one", pickAll: "pins at this spot"};
   var ST = D.st || {}, PR = D.pr || {};  // status label HTML + precision notes, built from the location registry
   var KEY = "vr-map-found", HIDE = "vr-map-hide-found", FAV = "vr-map-saved", CHAP = "vr-map-chapter";
-  // Dec 7 live audit: a saved value of the wrong shape ("null", broken text) stopped the whole map (no pins). The
-  // wrong shape is ignored, a list of ids is read as ids, and unreadable text is kept once under <key>-unreadable
-  // instead of being overwritten by the next save.
   function load(k, d) {
     var raw, v;
     try { raw = localStorage.getItem(k); } catch (e) { return d; }
@@ -65,9 +59,6 @@
     if (v !== null && k.indexOf("-unreadable") < 0 && !load(k + "-unreadable", "")) save(k + "-unreadable", raw);
     return d;
   }
-  // Dec 7 live audit: in a private window or with full storage, "Mark as found" looked saved but wasn't. Progress
-  // still works for this visit (kept in memory); the first failed save says so once. Dec 27: without the old link to a
-  // backup: the Progress page can't see marks this browser refuses to save, so that backup was empty.
   var warned = false;
   var held = {};   // what this browser refused to save: for a list {id: 1 or 0} (marked or unmarked), else the value
   function save(k, v) {
@@ -97,8 +88,6 @@
     w.textContent = T.noSave;
     L.DomEvent.disableClickPropagation(w);
   }
-  // Jan 1 (outside viewer): the popup closed after "Mark as found" and nothing said it worked. A small note says so
-  // with the count and a link to the Progress page, then goes away.
   var said, saidT;
   function sayFound(n, all) {
     if (!said) {
@@ -109,7 +98,6 @@
         "font:600 14px/1.4 var(--body,sans-serif)";
       L.DomEvent.disableClickPropagation(said);
     }
-    // under the top buttons, never over the spot just marked (it lands in the lower third); taps go through to the pins
     said.style.top = topBand() + 8 + "px";
     said.hidden = false;
     said.innerHTML = "✓ " + T.gotIt + " " + n + "/" + all + ' · <a href="' + T.progUrl +
@@ -118,16 +106,8 @@
     saidT = setTimeout(function () { said.hidden = true; }, 7000);
   }
   var found = load(KEY, {}), hideFound = load(HIDE, false), fav = load(FAV, {}), onlyFav = false, myChap = load(CHAP, 0);
-  // Dec 27: the story has five chapters (content/research/2026-12-27/checked-answers.json); the menu offered seven. A
-  // saved 6 or 7 counts as the last one: nothing is hidden, and the saved value stays until the player picks another.
   var LAST = 5;
   myChap = Math.min(myChap, LAST);
-  // Nov 29 (owner: measure real feature use, privacy-preserving): count THAT a feature was used, never what, where
-  // or by whom: at most once per page view for each kind, by loading a blank counted page /e/<kind>/ (fixed names
-  // only: no spot, no progress, no id travels; nothing extra is stored on the device). Off when this browser chose
-  // "don't count me" on /privacy/. Cloudflare's cookieless counter does the counting.
-  // Nov 30 privacy gate: "first" and "catdone" were RETIRED because they were derived from the progress saved in
-  // the browser (no tracker progress may leave the device without consent). Only the action itself is counted.
   var EVENTS = {mark: 1, uncompleted: 1, filter: 1, reset: 1, vehicle: 1, guide: 1, export: 1, import: 1, route: 1}, SENT = window.vrSent = window.vrSent || {};   // shared with the "Found it?" block when both are on one page
   function vrEvent(name) {
     if (!EVENTS[name] || SENT[name]) return;
@@ -141,7 +121,6 @@
   }
 
 
-  // Dec 27: a visitor who asked their device for less motion gets no camera flights, smooth scrolling or zoom animation
   var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var map = L.map(el, {zoomAnimation: !calm, fadeAnimation: !calm, inertia: !calm, crs: L.CRS.Simple, minZoom: 0, maxZoom: 6, zoomSnap: 0.25, zoomDelta: 0.5,
                        wheelPxPerZoomLevel: 90, attributionControl: true});
@@ -153,9 +132,6 @@
   map.on("zoomend", small);
   small();
   map.setMaxBounds(bounds.pad(0.15));
-  // Dec 7 live audit (phones): a popup near the top of the map sat under the zoom / full-screen / "Layers" buttons
-  // (place name cut, × unreachable) because the edge limit pulled the map back after Leaflet panned to fit it. While a
-  // popup is open the limit is relaxed, the popup keeps clear of those buttons and is never taller than the map.
   var popOpen = null;
   var asked = 0;   // how often the visitor opened the "Layers & search" panel
   function topBand(only) {   // how far down the map's top buttons reach (only: just those matching that selector)
@@ -167,8 +143,6 @@
     return b;
   }
   var KEEP = ".vrlegend:not(.open)";   // phones: the closed "Layers & search" button never steps aside (search again)
-  // Any button or panel a popup still overlaps (desktop: the open "Layers" panel covered the × and "Copy link") steps
-  // aside while that popup is open; the attribution line stays.
   function uncover() {
     var pop = popOpen && popOpen.getElement(), r = pop && pop.getBoundingClientRect();
     [].forEach.call(el.querySelectorAll(".leaflet-control:not(.leaflet-control-attribution), .vrhint"), function (c) {
@@ -182,9 +156,6 @@
     popOpen = e.popup;
     if (said) said.hidden = true;
     if (compact) {
-      // Always below the "Layers" button (scrolling inside only when very tall); below every button when it fits there,
-      // otherwise the zoom / full-screen buttons it overlaps step aside until it closes (uncover). Leaflet keeps 20 px
-      // under a popup for its tip and 5 px from the map's edge.
       var o = e.popup.options, all = topBand() + 8, keep = topBand(KEEP) + 8;
       o.maxWidth = Math.max(160, Math.min(260, el.clientWidth - 64));
       o.maxHeight = Math.max(120, el.clientHeight - keep - 70);
@@ -228,7 +199,6 @@
     var url = p.vl ? "https://www.youtube.com/watch?v=" + p.v : "https://www.youtube.com/shorts/" + p.v;
     return '<br><a class="vrwatch" href="' + url + '" target="_blank" rel="noopener">▶ ' + (p.vl ? T.guide : T.watch) + "</a>" + guideHtml(p);
   }
-  // one spot a day, the same for everyone that day: a tracked spot picked by the date, skipping ones you found
   function todaySpot() {
     var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
     var start = (day * 101) % tracked.length;  // a prime above the number of spots, so every spot gets its day (7 with 63 spots showed only 9)
@@ -245,8 +215,6 @@
       (p.when ? "<br><i>" + esc(p.when) + "</i>" : "") + (p.ch ? '<br><span class="vrok">🔒 ' + T.needs + " " + p.ch + "</span>" : "") + watchHtml(p) +
       (p.st && ST[p.st] ? "<br>" + ST[p.st] : "") + (p.pr && PR[p.pr] ? '<br><small class="vrprec">' + PR[p.pr] + "</small>" : "") +
       (p.s ? '<br><small style="color:#6b5d80">' + T.src + ": " + esc(p.s) + "</small>" : "") +
-      // Dec 7 growth phase (G1): the actions are one row; when a long popup scrolls on a phone, that row stays in view
-      // at its bottom (map CSS: .leaflet-popup-scrolled .vract), so Mark as found / Copy link / Save never need a scroll.
       '<div class="vract">' + (NOTRACK[p.cat] ? "" : '<button type="button" class="vrbtn" data-found="' + p.id + '">' + (f ? T.unmark : "✓ " + T.mark) + "</button> ") +
       '<button type="button" class="vrlink" data-copy="' + p.id + '">🔗 ' + T.copy + "</button>" +
       '<button type="button" class="vrfav" data-fav="' + p.id + '">' + (fav[p.id] ? "★ " + T.faved : "☆ " + T.fav) + "</button></div>";
@@ -260,19 +228,11 @@
       .bindPopup(function () { return popupHtml(p); }, {maxWidth: 260, autoPanPaddingTopLeft: L.point(10, compact ? 60 : 20)});
     m._vr = p;
     markers[p.n] = m;
-    // v2: zoomed out, a tap on pins that sit on top of each other zooms in on them first, so each becomes its own
-    // 24 px+ target; a pin on its own opens its popup as before (crowdTap below). Leaflet 1.9.4 is self-hosted (pinned).
     if (m._openPopup) {
       m.off("click", m._openPopup, m);
       m.on("click", function (e) { if (!crowdTap(m, e)) m._openPopup(e); });
     }
   });
-  // Dec 23 (owner approval; docs/proposals/map-overlap-INVESTIGATION.md options B + C). No pin ever moves.
-  // B: zoomed out, the tap zooms in as far as it takes to give the tapped pin room (up to zoom 6; it stopped at 4, so
-  //    the Belville pins stayed stacked), never less than before (+2, up to 4).
-  // C: from zoom 4, a pin still closer than CROWD px to others (or on the very same spot: no zoom separates those,
-  //    studio/mapoverlap.py KNOWN) opens a small "pins here" chooser; its 44 px rows open the chosen pin's normal popup,
-  //    so #anchor links, found / saved state and progress work exactly as before.
   var CROWD = 24, CHOOSE_FROM = 4;
   function wake() {   // the first tap on a phone map also lets it be dragged (the "Tap the map to move it" hint goes)
     if (!map.dragging.enabled()) map.dragging.enable();
@@ -295,7 +255,6 @@
     if (c.near.length < 2) return false;
     wake();
     if (z >= CHOOSE_FROM) { chooser(m, c.near, e); return true; }
-    // distances grow 2x per zoom level: the zoom where the nearest pin is CROWD px away, in whole zoomSnap (0.25) steps
     var room = c.nearest > 0 ? z + Math.log(CROWD / c.nearest) / Math.LN2 : Infinity;
     var to = room <= top ? Math.ceil(room * 4 + 0.01) / 4 : CHOOSE_FROM;  // never separate: stop where the chooser opens
     map.setView(m.getLatLng(), Math.min(top, Math.max(Math.min(z + 2, CHOOSE_FROM), to)));
@@ -319,7 +278,6 @@
       .setContent('<div class="vrpick" role="group" aria-label="' + near.length + " " + T.pickAll + '"><p class="vrpickh">' +
                   near.length + " " + T.here + "</p>" + rows.join("") + "</div>")
       .openOn(map);
-    // opened from the keyboard (Enter on a pin): focus the first row so the list can be used without a pointer
     if (e && e.originalEvent && /^key/.test(e.originalEvent.type || "")) {
       var first = pop.getElement() && pop.getElement().querySelector("[data-pick]");
       if (first) first.focus();
@@ -327,9 +285,6 @@
   }
 
   var counter, toggle, forced = 0;   // forced: the pin a link or "Next" opened; it shows even when a filter hides it
-  // Dec 27 (saved progress was lost): this page read the saved lists once, at load, and wrote the whole list back on the
-  // next tap. Marks or an imported backup added meanwhile on the Progress page (then Back) or in a second tab were
-  // erased. Now every tap starts from what is saved at that moment, and the map redraws when that changed.
   function fresh() {
     found = now(KEY, {}); fav = now(FAV, {}); hideFound = now(HIDE, false); myChap = Math.min(now(CHAP, 0), LAST);
   }
@@ -343,8 +298,6 @@
   }
   window.addEventListener("storage", function (e) { if (e.key === null || [KEY, HIDE, FAV, CHAP].indexOf(e.key) >= 0) resync(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) resync(); });   // Back: the browser kept the old page
-  // Dec 7 audit follow-up: the "Layers" button counts the pins on the map now (search, layers, "hide found", favourites
-  // and chapter filters included): "(52)" when every pin shows, "(3/52)" while a filter hides some.
   function layersLabel(shown) {
     return "☰ " + T.layers + " (" + (shown === D.pins.length ? shown : shown + "/" + D.pins.length) + ")";
   }
@@ -383,9 +336,6 @@
       if (p) a.parentNode.classList.toggle("vrdone-item", !!found[p.id]);
     });
   }
-  // v2: the clipboard API answers later (and refuses on http:// or without permission): say "copied" only when it
-  // worked; otherwise show the link in a selected text box inside the popup (and try the older copy command). The box
-  // is added to the open popup's DOM (popup.update() would rebuild the content and drop it; the popup grows upwards).
   function copyLink(url, btn) {
     function ok() { btn.textContent = "✓ " + T.copied; }
     function manual() {
@@ -408,13 +358,9 @@
       manual();
     }
   }
-  // Nov 29 fix: one click handler for the popup buttons, on the map in the capture phase (Leaflet stops clicks from
-  // bubbling out of popups). Per-popup listeners were lost when Leaflet rebuilt an open popup's content, e.g. while
-  // typing more letters of a search that already matched one spot ("shoe store", "zapatos"): the buttons went dead.
   el.addEventListener("click", function (ev) {
     var gl = ev.target && ev.target.closest ? ev.target.closest("[data-guide]") : null;
     if (gl) { vrEvent("guide"); return; }
-    // Dec 23: a "pins here" row opens that pin's own popup (the chooser closes; nothing else changes)
     var pick = ev.target && ev.target.closest ? ev.target.closest("[data-pick]") : null;
     if (pick && pick.closest(".leaflet-popup")) {
       var pm = markers[pick.getAttribute("data-pick")];
@@ -451,8 +397,6 @@
     }
   }, true);
 
-  // v2 full screen: the CSS class does the layout in every case (instant, and the fallback where the Fullscreen API is
-  // missing, e.g. iPhone Safari, or refused); the API, where it exists, also hides the browser bars.
   function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function setFull(on) {
     el.classList.toggle("vrfull", on);
@@ -481,7 +425,6 @@
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Escape" || e.key === "Esc") && el.classList.contains("vrfull") && !fsElement()) setFull(false);
   });
-  // beside the zoom buttons (CSS .vrfs clear:none), inside the top band popups are kept out of on phones
   var fsCtl = L.control({position: "topleft"});
   fsCtl.onAdd = function () {
     var b = L.DomUtil.create("button", "vrfs");
@@ -515,7 +458,6 @@
     L.DomEvent.disableScrollPropagation(box);
     box.querySelector(".vrtoggle").addEventListener("click", function (e) {
       var open = !box.classList.contains("open");
-      // Jan 1: on a small map a popup (open, or a search result's still on its way) hid the panel the visitor had just opened
       if (open) { asked++; if (compact) map.closePopup(); }
       box.classList.toggle("open", open);
       e.target.setAttribute("aria-expanded", open);
@@ -548,8 +490,6 @@
       last = nxt.n;
       go(nxt.n, true);
     });
-    // Nov 29 (owner: "find the next nearby unfinished location", "route suggestions"): straight-line distances in
-    // map units from the map's centre, among spots you can see (layers, chapter) and haven't found. Not road directions.
     function todoNear(from, exclude) {
       return D.pins.filter(function (p) {
         return !found[p.id] && catOn[p.cat] && !NOTRACK[p.cat] && !(myChap && p.ch && p.ch > myChap) && !(exclude && exclude[p.id]);
@@ -601,7 +541,6 @@
     el.scrollIntoView({behavior: smooth ? "smooth" : "auto", block: "center"});
     var lg = el.querySelector(".vrlegend");
     if (compact && lg) lg.classList.remove("open");
-    // Nov 24 review: a centred pin opened its popup under the legend; land it in the lower third so the popup fits
     var pt = map.project(m.getLatLng(), 4).subtract([0, map.getSize().y * 0.2]);
     if (!compact && lg && lg.classList.contains("open")) pt = pt.add([lg.offsetWidth / 2 + 10, 0]);  // clear of the legend
     map.flyTo(map.unproject(pt, 4), 4, {duration: smooth ? 0.8 : 0.01});
